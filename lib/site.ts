@@ -1,7 +1,7 @@
 export const SITE = {
   name: "Marki Labs",
   url: "https://markilabs.com",
-  email: "corporationmarki@gmail.com",
+  email: "hello@markilabs.com",
   whatsapp: "https://wa.me/905367857457",
   whatsappLabel: "+90 536 785 74 57",
 };
