@@ -10,6 +10,39 @@ import { PROJECTS } from "@/data/projects";
 import { WORK } from "@/data/work";
 import { getDict, resolveLang } from "@/lib/dictionaries";
 import { localePath } from "@/lib/i18n";
+import { SITE } from "@/lib/site";
+
+/**
+ * Google için yapılandırılmış veri: Marki Labs'i bir kuruluş olarak (ad, logo, resmî hesaplar) ve siteyi tanıtır.
+ * Resmî unvan (legalName) şirket kaydı tamamlanınca eklenecek.
+ */
+function jsonLd(lang: "tr" | "en", description: string) {
+  const org = `${SITE.url}/#organization`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": org,
+        name: SITE.name,
+        url: SITE.url,
+        logo: `${SITE.url}/brand/marki-icon-512.png`,
+        email: SITE.email,
+        description,
+        foundingDate: "2022",
+        sameAs: [SITE.social.linkedin, SITE.social.instagram],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE.url}/#website`,
+        name: SITE.name,
+        url: SITE.url,
+        inLanguage: lang === "en" ? "en" : "tr",
+        publisher: { "@id": org },
+      },
+    ],
+  };
+}
 
 // Tanıtım şeridi (ölçülerle, 1440x1312 = bölüm + üst/alt 96px): Lusion'daki gibi sol üstten girer,
 // büyük bir yayla başlığın ilk satırının arkasından geçer, "tek ekip."in sağından inip kartın tepesinden içine dalar
@@ -27,6 +60,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const h = t.home;
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang, t.meta.siteDescription)).replace(/</g, "\\u003c") }}
+      />
       {/* Giriş: başlık iki yana açılır, aralarından reel büyüyüp ekranı kaplar; arkada fare şeridi */}
       <HeroSplit src={t.reel.src} poster={t.reel.poster} t={t.hero} reel={t.reel} />
 
